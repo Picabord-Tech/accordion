@@ -1,3 +1,4 @@
+import { uid } from "@/lib/utils"
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
 import type { Gen } from "@/lib/genui"
@@ -6,7 +7,7 @@ import type { Gen } from "@/lib/genui"
 export const usePins = create<{ pins: { id: string; spec: Gen }[]; pin: (spec: Gen) => void; unpin: (id: string) => void }>()(
   persist((set) => ({
     pins: [],
-    pin: (spec) => set((s) => (s.pins.some((p) => p.spec.title === spec.title) ? s : { pins: [...s.pins, { id: crypto.randomUUID(), spec }] })),
+    pin: (spec) => set((s) => (s.pins.some((p) => p.spec.title === spec.title) ? s : { pins: [...s.pins, { id: uid(), spec }] })),
     unpin: (id) => set((s) => ({ pins: s.pins.filter((p) => p.id !== id) })),
   }), { name: "accordion-pins" }),
 )

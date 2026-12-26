@@ -1,3 +1,4 @@
+import { uid } from "@/lib/utils"
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
 import { logComment, persona } from "@/lib/activity"
@@ -6,7 +7,7 @@ export interface Comment { id: string; table: string; rowLabel: string; author: 
 
 const h = (n: number) => new Date(Date.now() - n * 36e5).toISOString()
 const seed = (table: string, rowLabel: string, author: string, hrs: number, text: string): Comment =>
-  ({ id: crypto.randomUUID(), table, rowLabel, author, at: h(hrs), text })
+  ({ id: uid(), table, rowLabel, author, at: h(hrs), text })
 
 export const useComments = create<{
   list: Comment[]; read: string[]
@@ -24,7 +25,7 @@ export const useComments = create<{
     ],
     read: [],
     post: (table, rowLabel, text) => {
-      set((s) => ({ list: [...s.list, { id: crypto.randomUUID(), table, rowLabel, author: persona(), at: new Date().toISOString(), text }] }))
+      set((s) => ({ list: [...s.list, { id: uid(), table, rowLabel, author: persona(), at: new Date().toISOString(), text }] }))
       logComment(table, rowLabel)
     },
     markRead: (ids) => set((s) => ({ read: [...new Set([...s.read, ...ids])] })),

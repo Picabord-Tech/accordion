@@ -18,7 +18,7 @@ import { useData } from "@/lib/data"
 import type { Row } from "@/lib/seed"
 import { CustLink } from "@/components/cust-link"
 import { CreateDialog } from "@/components/create-dialog"
-import { cn } from "@/lib/utils"
+import { cn , uid } from "@/lib/utils"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Board, FilterBuilder, ImportWizard, condText, rowsToCsv } from "@/components/list-tools"
@@ -225,7 +225,7 @@ function ListScreenInner({ title, crumb, spec }: { title: string; crumb: string;
     const name = naming?.name.trim()
     if (!name) return
     if (naming?.id) patch(naming.id, { name })
-    else { const id = crypto.randomUUID(); save({ id, screen: spec.data, path: pathname, name, ...state }); pick(id) }
+    else { const id = uid(); save({ id, screen: spec.data, path: pathname, name, ...state }); pick(id) }
     setNaming(null)
   }
   const exportCsv = (list: Row[], suffix = "") => { download(`${spec.data}${suffix}.csv`, rowsToCsv(spec.cols, list, t)); toast.success(`Exported ${list.length} ${list.length === 1 ? "row" : "rows"}`) }

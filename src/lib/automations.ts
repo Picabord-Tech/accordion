@@ -1,3 +1,4 @@
+import { uid } from "@/lib/utils"
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
 import { z } from "zod"
@@ -166,7 +167,7 @@ export function execute(r: RuleSpec, trig: Row, dry: boolean): Step[] {
       }
       case "comment": {
         const text = String(fill(x.text, cur, table))
-        if (!dry) useComments.setState((s) => ({ list: [...s.list, { id: crypto.randomUUID(), table, rowLabel: labelOf(cur), author: "Automation", at: new Date().toISOString(), text }] }))
+        if (!dry) useComments.setState((s) => ({ list: [...s.list, { id: uid(), table, rowLabel: labelOf(cur), author: "Automation", at: new Date().toISOString(), text }] }))
         steps.push({ text: `${dry ? "Would comment" : "Commented"} on ${noun(table)} ${labelOf(cur)}: ${text}`, table, label: labelOf(cur) })
         break
       }
@@ -220,7 +221,7 @@ const stack: string[] = []
 const go = (to: string) => { history.pushState({}, "", to); dispatchEvent(new PopStateEvent("popstate")) }
 
 function fire(rule: Rule, table: string, row: Row) {
-  const base = { id: crypto.randomUUID(), ruleId: rule.id, at: new Date().toISOString(), table, label: labelOf(row) }
+  const base = { id: uid(), ruleId: rule.id, at: new Date().toISOString(), table, label: labelOf(row) }
   const rec = (x: Partial<Run>) => { const run = { ...base, steps: [], status: "ok", ...x } as Run; useAutomations.getState().addRun(run); return run }
   if (stack.includes(rule.id) || stack.length >= MAX_DEPTH) {
     rec({ status: "blocked", error: stack.includes(rule.id) ? "Loop guard: this rule's own change would have triggered it again" : `Loop guard: chain of automations reached the limit of ${MAX_DEPTH}` })
@@ -231,7 +232,7 @@ function fire(rule: Rule, table: string, row: Row) {
   try { steps = execute(rule, row, false) } catch (e) { error = (e as Error).message }
   stack.pop()
   const run = rec({ steps, status: error ? "error" : "ok", error })
-  useActivity.getState().push({ id: crypto.randomUUID(), at: run.at, actor: "Automation", table, rowLabel: run.label, to: TABLES[table]?.to,
+  useActivity.getState().push({ id: uid(), at: run.at, actor: "Automation", table, rowLabel: run.label, to: TABLES[table]?.to,
     verb: error ? `could not finish a rule for ${noun(table)} ${run.label}: ${error}` : `ran a rule for ${noun(table)} ${run.label}: ${steps.map((s) => s.text.charAt(0).toLowerCase() + s.text.slice(1)).join("; ")}` })
   if (!stack.length) {
     const made = steps.find((s) => s.table && s.table !== table)

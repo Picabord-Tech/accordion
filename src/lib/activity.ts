@@ -1,3 +1,4 @@
+import { uid } from "@/lib/utils"
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
 import { useConfig } from "@/lib/config"
@@ -35,7 +36,7 @@ let pending: { verb: string; left: number; at: number } | null = null
 export const announce = (verb: string, n = 1) => { pending = { verb, left: n, at: Date.now() } }
 
 const mk = (table: string, rowLabel: string, verb: string, actor = persona(), at = new Date().toISOString(), changes?: FieldChange[]): ActivityEvent =>
-  ({ id: crypto.randomUUID(), at, actor, verb, table, rowLabel, to: TABLES[table]?.to, ...(changes?.length ? { changes } : {}) })
+  ({ id: uid(), at, actor, verb, table, rowLabel, to: TABLES[table]?.to, ...(changes?.length ? { changes } : {}) })
 
 export const useActivity = create<{ events: ActivityEvent[]; push: (e: ActivityEvent) => void }>()(
   persist((set) => ({ events: seedEvents(), push: (e) => set((s) => ({ events: [e, ...s.events].slice(0, 500) })) }), { name: "accordion-activity" }),

@@ -18,7 +18,7 @@ import { useConfig } from "@/lib/config"
 import { useData } from "@/lib/data"
 import { TEAMS } from "@/lib/notices"
 import { getModules } from "@/modules/registry"
-import { cn } from "@/lib/utils"
+import { cn , uid } from "@/lib/utils"
 
 const STEPS = ["Reading your description", "Choosing the trigger", "Drafting the steps"]
 const TABLE_IDS = Object.keys(TABLES)
@@ -185,7 +185,7 @@ function RuleSheet({ init, isNew, onClose }: { init: Rule; isNew: boolean; onClo
           <div className="flex flex-wrap gap-2 max-sm:[&>[data-slot=button]]:flex-1">
             <Button disabled={!parsed.success} onClick={() => { save(draft); toast.success(isNew ? "Rule saved" : "Rule updated"); onClose() }}><Check />{isNew ? "Save rule" : "Save changes"}</Button>
             <Button variant="ghost" aria-expanded={json} onClick={() => setJson(!json)}>{json ? "Hide spec" : "View spec JSON"}</Button>
-            {!isNew && <Button variant="outline" onClick={() => { save({ ...draft, id: crypto.randomUUID(), enabled: false }); toast.success("Duplicated, switched off until you turn it on"); onClose() }}><Copy />Duplicate</Button>}
+            {!isNew && <Button variant="outline" onClick={() => { save({ ...draft, id: uid(), enabled: false }); toast.success("Duplicated, switched off until you turn it on"); onClose() }}><Copy />Duplicate</Button>}
             {!isNew && <Button variant={confirm ? "destructive" : "ghost"} onBlur={() => setConfirm(false)} onClick={() => { if (!confirm) return setConfirm(true); remove(init.id); toast.success("Rule deleted"); onClose() }}><Trash />{confirm ? "Confirm delete" : "Delete"}</Button>}
           </div>
           {json && <pre tabIndex={0} className="max-h-64 overflow-auto overscroll-contain rounded-[16px] bg-muted p-4 text-xs"><code>{JSON.stringify(RuleSpec.parse({ trigger: draft.trigger, conditions: draft.conditions, actions: draft.actions }), null, 2)}</code></pre>}
@@ -215,7 +215,7 @@ export function Automations() {
   const [miss, setMiss] = useState(false)
   const timer = useRef<number[]>([])
   useEffect(() => () => timer.current.forEach(clearTimeout), [])
-  const blank = (spec: RuleSpec): Rule => ({ ...spec, id: crypto.randomUUID(), enabled: true })
+  const blank = (spec: RuleSpec): Rule => ({ ...spec, id: uid(), enabled: true })
 
   const describe = (text: string) => {
     if (!text.trim() || step >= 0) return

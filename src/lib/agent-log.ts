@@ -1,3 +1,4 @@
+import { uid } from "@/lib/utils"
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
 import { useMemo } from "react"
@@ -70,7 +71,7 @@ export function approve(p: Proposal, edited: boolean) {
   if (!ops.length) { toast.error("Nothing to apply: the record changed or was removed since this was suggested."); return null }
   announce(`${p.verb}, assisted by Accordion`, ops.length)
   ops.forEach((f) => f())
-  const entry: LogEntry = { id: crypto.randomUUID(), at: new Date().toISOString(), actor: persona(), decision: "approved", proposalId: p.id, kind: p.kind, title: p.title, why: p.why, edited, applied, draft: p.draft }
+  const entry: LogEntry = { id: uid(), at: new Date().toISOString(), actor: persona(), decision: "approved", proposalId: p.id, kind: p.kind, title: p.title, why: p.why, edited, applied, draft: p.draft }
   useAgentLog.getState().push(entry)
   useHidden.getState().hide(p.id)
   toast.success(`Done: ${p.title}`, { action: { label: "Undo", onClick: () => revert(entry.id) } })
@@ -78,7 +79,7 @@ export function approve(p: Proposal, edited: boolean) {
 }
 
 export function reject(p: Proposal, reason: string) {
-  useAgentLog.getState().push({ id: crypto.randomUUID(), at: new Date().toISOString(), actor: persona(), decision: "rejected", proposalId: p.id, kind: p.kind, title: p.title, why: p.why, edited: false, reason: reason.trim() || undefined, applied: [], draft: p.draft })
+  useAgentLog.getState().push({ id: uid(), at: new Date().toISOString(), actor: persona(), decision: "rejected", proposalId: p.id, kind: p.kind, title: p.title, why: p.why, edited: false, reason: reason.trim() || undefined, applied: [], draft: p.draft })
   useHidden.getState().hide(p.id)
   toast("Rejected. It will not be suggested again.")
 }
