@@ -233,7 +233,8 @@ export function Automations() {
     const before = useAutomations.getState().runs.length
     const msg = tryRule(rule)
     const made = useAutomations.getState().runs.length > before
-    made ? toast.success(msg + " The rule ran, see the history below.") : toast.message(msg)
+    if (made) toast.success(msg + " The rule ran, see the history below.")
+    else toast.message(msg)
   }
 
   return (

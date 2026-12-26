@@ -220,7 +220,7 @@ function ListScreenInner({ title, crumb, spec }: { title: string; crumb: string;
   const toggle = useCallback((i: number) => setSel((s) => { const n = new Set(s); if (!n.delete(i)) n.add(i); return n }), [])
   const state = { q, f, filters: conds, sort, mode }
   const dirty = !!active && JSON.stringify({ q: active.q, f: active.f, filters: active.filters, sort: active.sort, mode: active.mode }) !== JSON.stringify(state)
-  const pick = (id?: string) => setSp((p) => { const n = new URLSearchParams(p); id ? n.set("view", id) : n.delete("view"); return n }, { replace: true })
+  const pick = (id?: string) => setSp((p) => { const n = new URLSearchParams(p); if (id) n.set("view", id); else n.delete("view"); return n }, { replace: true })
   const commitName = () => {
     const name = naming?.name.trim()
     if (!name) return
@@ -310,7 +310,7 @@ function ListScreenInner({ title, crumb, spec }: { title: string; crumb: string;
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild><Button variant="outline" size="sm" className="hidden sm:inline-flex max-lg:h-10 lg:hidden"><ColumnsIcon />Columns{extra.size ? ` (+${extra.size})` : ""}</Button></DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="max-h-[60dvh]">
-                    {optional.map((c) => <DropdownMenuCheckboxItem key={c.k} className="min-h-10" checked={extra.has(c.k)} onSelect={(e) => e.preventDefault()} onCheckedChange={(v) => setExtra((x) => { const n = new Set(x); v ? n.add(c.k) : n.delete(c.k); return n })}>{t(c.h)}</DropdownMenuCheckboxItem>)}
+                    {optional.map((c) => <DropdownMenuCheckboxItem key={c.k} className="min-h-10" checked={extra.has(c.k)} onSelect={(e) => e.preventDefault()} onCheckedChange={(v) => setExtra((x) => { const n = new Set(x); if (v) n.add(c.k); else n.delete(c.k); return n })}>{t(c.h)}</DropdownMenuCheckboxItem>)}
                   </DropdownMenuContent>
                 </DropdownMenu>)}
               {spec.filter && (

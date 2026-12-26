@@ -1,5 +1,6 @@
 import { lazy, Suspense } from "react"
-import { BrowserRouter, Navigate, Route, Routes } from "react-router"
+import { BrowserRouter, HashRouter, Navigate, Route, Routes } from "react-router"
+import { HASH_ROUTES } from "@/lib/href"
 import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { ListScreen } from "@/components/kit"
@@ -38,11 +39,13 @@ function Guarded() {
   )
 }
 
+const Router = HASH_ROUTES ? HashRouter : BrowserRouter
+
 export default function App() {
   const setup = useConfig((s) => s.setup)
   const cur = useConfig((s) => s.currency) // remounts the tree so every money() call re-renders
   return (
-    <BrowserRouter>
+    <Router>
       <TooltipProvider key={cur}>
         <Suspense fallback={null}>
         <Routes>
@@ -53,6 +56,6 @@ export default function App() {
         </Suspense>
         <Toaster />
       </TooltipProvider>
-    </BrowserRouter>
+    </Router>
   )
 }

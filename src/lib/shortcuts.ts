@@ -1,3 +1,4 @@
+import { appHref, HASH_ROUTES } from "@/lib/href"
 import { useEffect } from "react"
 import { useNavigate } from "react-router"
 import { useConfig } from "@/lib/config"
@@ -33,7 +34,9 @@ export function resetDemo() {
   useConfig.getState().reset(); useData.getState().reset()
   // every persisted store (activity, comments, views, pins, ledger, custom modules, config) starts clean on reload
   Object.keys(localStorage).filter((k) => k.startsWith("accordion-") && k !== "accordion-display").forEach((k) => localStorage.removeItem(k))
-  window.location.assign("/setup")
+  window.location.assign(appHref("setup"))
+  // a hash-only change does not reload, and the cleared stores must be re-read
+  if (HASH_ROUTES) window.location.reload()
 }
 
 export function useShortcuts() {

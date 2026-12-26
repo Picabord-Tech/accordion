@@ -235,7 +235,8 @@ function fire(rule: Rule, table: string, row: Row) {
     verb: error ? `could not finish a rule for ${noun(table)} ${run.label}: ${error}` : `ran a rule for ${noun(table)} ${run.label}: ${steps.map((s) => s.text.charAt(0).toLowerCase() + s.text.slice(1)).join("; ")}` })
   if (!stack.length) {
     const made = steps.find((s) => s.table && s.table !== table)
-    error ? toast.error(`Automation failed: ${error}`) : toast.success(`Automation ran: ${steps[0]?.text ?? "done"}`, made ? { action: { label: "View", onClick: () => go(TABLES[made.table!].to) } } : undefined)
+    if (error) toast.error(`Automation failed: ${error}`)
+    else toast.success(`Automation ran: ${steps[0]?.text ?? "done"}`, made ? { action: { label: "View", onClick: () => go(TABLES[made.table!].to) } } : undefined)
   }
 }
 
